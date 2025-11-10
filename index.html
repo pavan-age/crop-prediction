@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction | AgriSmart AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c7744;
+            --primary-light: #4caf50;
+            --secondary: #8bc34a;
+            --accent: #ff9800;
+            --light: #f5f9fc;
+            --dark: #2c3e50;
+            --text: #333;
+            --card-bg: #ffffff;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f9fc 0%, #e8f5e9 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+        
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .logo-text span {
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 5rem 0;
+            background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2000&q=80') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            border-radius: 0 0 30px 30px;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(44, 119, 68, 0.8) 0%, rgba(76, 175, 80, 0.7) 100%);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            color: white;
+            max-width: 700px;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 152, 0, 0.4);
+        }
+        
+        /* Prediction Section */
+        .prediction-section {
+            padding: 5rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+        
+        .section-title p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .prediction-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+        
+        /* Input Form */
+        .input-form {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .input-form:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .select-wrapper {
+            position: relative;
+        }
+        
+        .select-wrapper::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: var(--primary);
+            pointer-events: none;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            appearance: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 119, 68, 0.2);
+        }
+        
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .range-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .form-range {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+        }
+        
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .form-range::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--primary-light);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+        
+        .submit-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(44, 119, 68, 0.3);
+        }
+        
+        /* Result Visualization */
+        .result-visualization {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .result-visualization:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .confidence-badge {
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .yield-prediction {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .yield-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .yield-label {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: var(--primary);
+            border-radius: 5px 5px 0 0;
+            transition: height 1.5s ease;
+        }
+        
+        .chart-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1rem;
+        }
+        
+        .factors-list {
+            margin-top: 2rem;
+        }
+        
+        .factor-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .factor-name {
+            font-weight: 500;
+        }
+        
+        .factor-impact {
+            font-weight: 600;
+        }
+        
+        .positive {
+            color: var(--primary);
+        }
+        
+        .negative {
+            color: #ff5722;
+        }
+        
+        .neutral {
+            color: #ff9800;
+        }
+        
+        /* Features Section */
+        .features-section {
+            padding: 5rem 0;
+            background: white;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(44, 119, 68, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        
+        .feature-icon i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        .delay-1 {
+            animation-delay: 0.2s;
+        }
+        
+        .delay-2 {
+            animation-delay: 0.4s;
+        }
+        
+        .delay-3 {
+            animation-delay: 0.6s;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .prediction-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero {
+                padding: 3rem 0;
+            }
+            
+            .input-form, .result-visualization {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <div class="logo-text">Agri<span>Smart</span></div>
+                </div>
+                <nav class="nav-links">
+                    <a href="#">Home</a>
+                    <a href="#">Features</a>
+                    <a href="#">Predictions</a>
+                    <a href="#">Analytics</a>
+                    <a href="#">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-in-up">
+                <h1>AI-Powered Crop Yield Prediction</h1>
+                <p>Maximize your harvest with our advanced machine learning algorithms that analyze multiple factors to predict crop yields with up to 95% accuracy.</p>
+                <a href="#prediction" class="cta-button">Get Prediction Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prediction Section -->
+    <section class="prediction-section" id="prediction">
+        <div class="container">
+            <div class="section-title fade-in-up">
+                <h2>Crop Yield Prediction</h2>
+                <p>Enter your crop details and environmental factors to get an accurate yield prediction</p>
+            </div>
+            
+            <div class="prediction-container">
+                <!-- Input Form -->
+                <div class="input-form fade-in-up delay-1">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--dark);">Crop Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="crop-type">Crop Type</label>
+                        <div class="select-wrapper">
+                            <select class="form-select" id="crop-type">
+                                <option value="">Select Crop Type</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="corn">Corn</option>
+                                <option value="rice">Rice</option>
+                                <option value="soybean">Soybean</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="sugarcane">Sugarcane</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="soil-type">Soil Type</label>
+                        <div class="select-wrapper">
+                            <select class="form-select" id="soil-type">
+                                <option value="">Select Soil Type</option>
+                                <option value="loamy">Loamy</option>
+                                <option value="sandy">Sandy</option>
+                                <option value="clay">Clay</option>
+                                <option value="silt">Silt</option>
+                                <option value="peat">Peat</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="region">Geographic Region</label>
+                        <div class="select-wrapper">
+                            <select class="form-select" id="region">
+                                <option value="">Select Region</option>
+                                <option value="north">Northern Region</option>
+                                <option value="south">Southern Region</option>
+                                <option value="east">Eastern Region</option>
+                                <option value="west">Western Region</option>
+                                <option value="central">Central Region</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rainfall">Rainfall (mm/year)</label>
+                        <div class="range-container">
+                            <input type="range" class="form-range" id="rainfall" min="200" max="2000" value="800">
+                            <div class="range-value" id="rainfall-value">800 mm</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="temperature">Average Temperature (°C)</label>
+                        <div class="range-container">
+                            <input type="range" class="form-range" id="temperature" min="5" max="35" value="20">
+                            <div class="range-value" id="temperature-value">20°C</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fertilizer">Fertilizer Usage (kg/hectare)</label>
+                        <div class="range-container">
+                            <input type="range" class="form-range" id="fertilizer" min="0" max="300" value="150">
+                            <div class="range-value" id="fertilizer-value">150 kg</div>
+                        </div>
+                    </div>
+                    
+                    <button class="submit-btn" id="predict-btn">Predict Yield</button>
+                </div>
+                
+                <!-- Result Visualization -->
+                <div class="result-visualization fade-in-up delay-2">
+                    <div class="result-header">
+                        <div class="result-title">Prediction Results</div>
+                        <div class="confidence-badge">92% Accuracy</div>
+                    </div>
+                    
+                    <div class="yield-prediction">
+                        <div class="yield-value" id="yield-value">4.2 t/ha</div>
+                        <div class="yield-label">Estimated Crop Yield</div>
+                    </div>
+                    
+                    <div class="chart-container" id="chart-container">
+                        <!-- Chart bars will be generated by JavaScript -->
+                    </div>
+                    
+                    <div class="factors-list">
+                        <h4 style="margin-bottom: 1rem; color: var(--dark);">Key Impact Factors</h4>
+                        
+                        <div class="factor-item">
+                            <div class="factor-name">Soil Quality</div>
+                            <div class="factor-impact positive">+12%</div>
+                        </div>
+                        
+                        <div class="factor-item">
+                            <div class="factor-name">Rainfall</div>
+                            <div class="factor-impact positive">+8%</div>
+                        </div>
+                        
+                        <div class="factor-item">
+                            <div class="factor-name">Temperature</div>
+                            <div class="factor-impact neutral">-2%</div>
+                        </div>
+                        
+                        <div class="factor-item">
+                            <div class="factor-name">Fertilizer</div>
+                            <div class="factor-impact positive">+15%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-title fade-in-up">
+                <h2>How Our Prediction Works</h2>
+                <p>Our AI model analyzes multiple data points to deliver accurate yield predictions</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in-up delay-1">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="feature-title">Data Analysis</h3>
+                    <p>We analyze historical crop data, weather patterns, soil conditions, and farming practices to build accurate prediction models.</p>
+                </div>
+                
+                <div class="feature-card fade-in-up delay-2">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="feature-title">AI Algorithms</h3>
+                    <p>Our machine learning algorithms continuously improve prediction accuracy by learning from new data and outcomes.</p>
+                </div>
+                
+                <div class="feature-card fade-in-up delay-3">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">Real-time Insights</h3>
+                    <p>Get real-time yield predictions and recommendations to optimize your farming decisions throughout the season.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>AgriSmart</h3>
+                    <p>Transforming agriculture through AI-powered insights and predictive analytics for better yield and sustainable farming.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Features</a></li>
+                        <li><a href="#">Predictions</a></li>
+                        <li><a href="#">Analytics</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Farm Street, Agri City</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@agrismart.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 AgriSmart. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Range input value display
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update range values
+            const rainfallSlider = document.getElementById('rainfall');
+            const rainfallValue = document.getElementById('rainfall-value');
+            const temperatureSlider = document.getElementById('temperature');
+            const temperatureValue = document.getElementById('temperature-value');
+            const fertilizerSlider = document.getElementById('fertilizer');
+            const fertilizerValue = document.getElementById('fertilizer-value');
+            
+            rainfallSlider.addEventListener('input', function() {
+                rainfallValue.textContent = this.value + ' mm';
+            });
+            
+            temperatureSlider.addEventListener('input', function() {
+                temperatureValue.textContent = this.value + '°C';
+            });
+            
+            fertilizerSlider.addEventListener('input', function() {
+                fertilizerValue.textContent = this.value + ' kg';
+            });
+            
+            // Prediction button functionality
+            const predictBtn = document.getElementById('predict-btn');
+            const yieldValue = document.getElementById('yield-value');
+            const chartContainer = document.getElementById('chart-container');
+            
+            predictBtn.addEventListener('click', function() {
+                // Show loading state
+                predictBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+                predictBtn.disabled = true;
+                
+                // Simulate prediction process
+                setTimeout(() => {
+                    // Generate random yield value between 3.5 and 6.5
+                    const randomYield = (Math.random() * 3 + 3.5).toFixed(1);
+                    yieldValue.textContent = randomYield + ' t/ha';
+                    
+                    // Generate chart bars
+                    chartContainer.innerHTML = '';
+                    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+                    const barWidth = 100 / months.length;
+                    
+                    months.forEach((month, index) => {
+                        const barHeight = Math.random() * 80 + 20;
+                        const bar = document.createElement('div');
+                        bar.className = 'chart-bar';
+                        bar.style.left = `${index * barWidth + 10}%`;
+                        bar.style.width = `${barWidth - 20}%`;
+                        bar.style.height = `${barHeight}%`;
+                        bar.style.background = `linear-gradient(to top, var(--primary), var(--primary-light))`;
+                        
+                        const label = document.createElement('div');
+                        label.className = 'chart-label';
+                        label.style.position = 'absolute';
+                        label.style.bottom = '-25px';
+                        label.style.left = `${index * barWidth + 10}%`;
+                        label.style.width = `${barWidth - 20}%`;
+                        label.style.textAlign = 'center';
+                        label.style.fontSize = '0.8rem';
+                        label.textContent = month;
+                        
+                        chartContainer.appendChild(bar);
+                        chartContainer.appendChild(label);
+                    });
+                    
+                    // Reset button
+                    predictBtn.innerHTML = 'Predict Yield';
+                    predictBtn.disabled = false;
+                    
+                    // Add animation to the result
+                    yieldValue.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        yieldValue.style.transform = 'scale(1)';
+                    }, 500);
+                }, 1500);
+            });
+            
+            // Initialize chart with some default bars
+            predictBtn.click();
+            
+            // Add animation to elements on scroll
+            const fadeElements = document.querySelectorAll('.fade-in-up');
+            
+            const fadeInOnScroll = function() {
+                fadeElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.style.opacity = 1;
+                        element.style.transform = 'translateY(0)';
+                    }
+                });
+            };
+            
+            // Set initial state
+            fadeElements.forEach(element => {
+                element.style.opacity = 0;
+                element.style.transform = 'translateY(30px)';
+                element.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            });
+            
+            // Check on scroll
+            window.addEventListener('scroll', fadeInOnScroll);
+            
+            // Initial check
+            fadeInOnScroll();
+        });
+    </script>
+</body>
+</html>
